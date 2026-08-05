@@ -2893,6 +2893,8 @@ enum WorkbenchLayoutSettings {
 	ACTIVITY_BAR_VISIBLE = 'workbench.activityBar.visible',
 	PANEL_POSITION = 'workbench.panel.defaultLocation',
 	PANEL_OPENS_MAXIMIZED = 'workbench.panel.opensMaximized',
+	SIDEBAR_DEFAULT_WIDTH = 'workbench.sideBar.defaultWidth',
+	AUXILIARYBAR_DEFAULT_WIDTH = 'workbench.secondarySideBar.defaultWidth',
 	ZEN_MODE_CONFIG = 'zenMode',
 	EDITOR_CENTERED_LAYOUT_AUTO_RESIZE = 'workbench.editor.centeredLayoutAutoResize',
 	EDITOR_RESTORE_EDITORS = 'workbench.editor.restoreEditors',
@@ -2906,6 +2908,22 @@ enum LegacyWorkbenchLayoutSettings {
 interface ILayoutStateLoadConfiguration {
 	readonly mainContainerDimension: IDimension;
 	readonly resetLayout: boolean;
+}
+
+function resolveConfiguredPartWidth(configuredValue: unknown, containerWidth: number, fallback: number): number {
+	if (typeof configuredValue === 'number' && configuredValue > 0) {
+		return configuredValue;
+	}
+
+	if (typeof configuredValue === 'string') {
+		const percentageMatch = configuredValue.match(/^(\d+(?:\.\d+)?)%$/);
+		const percentage = percentageMatch ? parseFloat(percentageMatch[1]) : undefined;
+		if (percentage !== undefined && percentage > 0) {
+			return containerWidth * percentage / 100;
+		}
+	}
+
+	return fallback;
 }
 
 class LayoutStateModel extends Disposable {
@@ -2995,9 +3013,9 @@ class LayoutStateModel extends Disposable {
 		const auxiliaryBarForceMaximized = this.configurationService.getValue(WorkbenchLayoutSettings.AUXILIARYBAR_FORCE_MAXIMIZED);
 		const workbenchState = this.contextService.getWorkbenchState();
 		const mainContainerDimension = configuration.mainContainerDimension;
-		LayoutStateKeys.SIDEBAR_SIZE.defaultValue = Math.min(300, mainContainerDimension.width / 4);
+		LayoutStateKeys.SIDEBAR_SIZE.defaultValue = this.getSideBarDefaultWidth(mainContainerDimension);
 		LayoutStateKeys.SIDEBAR_HIDDEN.defaultValue = workbenchState === WorkbenchState.EMPTY || auxiliaryBarForceMaximized === true;
-		LayoutStateKeys.AUXILIARYBAR_SIZE.defaultValue = auxiliaryBarForceMaximized ? Math.max(300, mainContainerDimension.width / 2) : Math.min(300, mainContainerDimension.width / 4);
+		LayoutStateKeys.AUXILIARYBAR_SIZE.defaultValue = auxiliaryBarForceMaximized ? Math.max(300, mainContainerDimension.width / 2) : this.getAuxiliaryBarDefaultWidth(mainContainerDimension);
 		LayoutStateKeys.AUXILIARYBAR_HIDDEN.defaultValue = (() => {
 			if (isWeb && !this.environmentService.remoteAuthority) {
 				return true; // not required in web if unsupported
@@ -3094,9 +3112,23 @@ class LayoutStateModel extends Disposable {
 
 		// Restrict auxiliary bar size in case of small window dimensions
 		if (this.isNew[StorageScope.WORKSPACE] && configuration.mainContainerDimension.width <= DEFAULT_WORKSPACE_WINDOW_DIMENSIONS.width) {
-			this.setInitializationValue(LayoutStateKeys.SIDEBAR_SIZE, Math.min(300, configuration.mainContainerDimension.width / 4));
-			this.setInitializationValue(LayoutStateKeys.AUXILIARYBAR_SIZE, Math.min(300, configuration.mainContainerDimension.width / 4));
+			this.setInitializationValue(LayoutStateKeys.SIDEBAR_SIZE, this.getSideBarDefaultWidth(configuration.mainContainerDimension));
+			this.setInitializationValue(LayoutStateKeys.AUXILIARYBAR_SIZE, this.getAuxiliaryBarDefaultWidth(configuration.mainContainerDimension));
 		}
+	}
+
+	private getSideBarDefaultWidth(mainContainerDimension: IDimension): number {
+		const configuredWidth = this.configurationService.getValue(WorkbenchLayoutSettings.SIDEBAR_DEFAULT_WIDTH);
+		const width = resolveConfiguredPartWidth(configuredWidth, mainContainerDimension.width, 300);
+
+		return Math.min(width, mainContainerDimension.width / 4);
+	}
+
+	private getAuxiliaryBarDefaultWidth(mainContainerDimension: IDimension): number {
+		const configuredWidth = this.configurationService.getValue(WorkbenchLayoutSettings.AUXILIARYBAR_DEFAULT_WIDTH);
+		const width = resolveConfiguredPartWidth(configuredWidth, mainContainerDimension.width, 300);
+
+		return Math.min(width, mainContainerDimension.width / 4);
 	}
 
 	private applyAuxiliaryBarMaximizedOverride(): void {
