@@ -574,6 +574,13 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 				'description': localize('sideBarLocation', "Controls the location of the primary side bar and activity bar. They can either show on the left or right of the workbench. The secondary side bar will show on the opposite side of the workbench."),
 				agentsWindow: { default: 'left', readOnly: true },
 			},
+			'workbench.sideBar.defaultWidth': {
+				'type': 'number',
+				'default': 300,
+				'minimum': 170,
+				'markdownDescription': localize('sideBarDefaultWidth', "Controls the default width in pixels of the primary side bar when a window or workspace is opened for the first time. This setting has no effect on windows or workspaces that already have a saved side bar width."),
+				agentsWindow: { default: 300, readOnly: true },
+			},
 			'workbench.panel.showLabels': {
 				'type': 'boolean',
 				'default': true,
