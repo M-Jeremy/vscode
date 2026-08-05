@@ -575,10 +575,19 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 				agentsWindow: { default: 'left', readOnly: true },
 			},
 			'workbench.sideBar.defaultWidth': {
-				'type': 'number',
+				'anyOf': [
+					{
+						'type': 'number',
+						'minimum': 170,
+					},
+					{
+						'type': 'string',
+						'pattern': '^\\d+(\\.\\d+)?%$',
+						'patternErrorMessage': localize('sideBarDefaultWidthPatternError', "Value must be a number of pixels or a percentage string ending in '%', for example '25%'.")
+					}
+				],
 				'default': 300,
-				'minimum': 170,
-				'markdownDescription': localize('sideBarDefaultWidth', "Controls the default width in pixels of the primary side bar when a window or workspace is opened for the first time. This setting has no effect on windows or workspaces that already have a saved side bar width."),
+				'markdownDescription': localize('sideBarDefaultWidth', "Controls the default width of the primary side bar when a window or workspace is opened for the first time. Accepts a number of pixels (for example `300`) or a percentage of the window width as a string (for example `\"25%\"`). This setting has no effect on windows or workspaces that already have a saved side bar width."),
 				agentsWindow: { default: 300, readOnly: true },
 			},
 			'workbench.panel.showLabels': {
@@ -618,6 +627,22 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
 					localize('workbench.secondarySideBar.defaultVisibility.maximized', "The secondary side bar is visible and maximized by default.")
 				],
 				agentsWindow: { default: 'visibleInWorkspace', readOnly: true },
+			},
+			'workbench.secondarySideBar.defaultWidth': {
+				'anyOf': [
+					{
+						'type': 'number',
+						'minimum': 170,
+					},
+					{
+						'type': 'string',
+						'pattern': '^\\d+(\\.\\d+)?%$',
+						'patternErrorMessage': localize('secondarySideBarDefaultWidthPatternError', "Value must be a number of pixels or a percentage string ending in '%', for example '25%'.")
+					}
+				],
+				'default': 300,
+				'markdownDescription': localize('secondarySideBarDefaultWidth', "Controls the default width of the secondary side bar when a window or workspace is opened for the first time. Accepts a number of pixels (for example `300`) or a percentage of the window width as a string (for example `\"25%\"`). This setting has no effect on windows or workspaces that already have a saved secondary side bar width."),
+				agentsWindow: { default: 300, readOnly: true },
 			},
 			'workbench.secondarySideBar.forceMaximized': {
 				'type': 'boolean',
