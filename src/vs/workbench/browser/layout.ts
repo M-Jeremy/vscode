@@ -1663,7 +1663,7 @@ export abstract class Layout extends Disposable implements IWorkbenchLayoutServi
 		const workbenchGrid = SerializableGrid.deserialize(
 			this.createGridDescriptor(),
 			{ fromJSON },
-			{ proportionalLayout: true }
+			{ proportionalLayout: false }
 		);
 
 		this.mainContainer.prepend(workbenchGrid.element);
